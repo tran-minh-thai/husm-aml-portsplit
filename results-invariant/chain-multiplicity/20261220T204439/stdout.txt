@@ -1,0 +1,13 @@
+graph agrees with the export: {'accounts': 422734, 'transactions': 4487133, 'laundering_accounts': 6357}
+  dataset: HI-Small
+  length: 5
+  intermediates: 141439
+  laundering_intermediates: 4099
+  background_intermediates: 137340
+  median: 189.0
+  mean: 476.9258118537935
+  min: 1
+  p25: 26.0
+  p75: 648.0
+  max: 12296
+  share_at_least_10: 0.8992281928061745

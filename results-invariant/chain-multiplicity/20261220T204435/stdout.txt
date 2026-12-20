@@ -1,0 +1,14 @@
+  rows 8,599,468; dropped 6,833,019 rows with the income source or spending sink; 0 flagged rows outside any attempt
+graph agrees with the export: {'accounts': 100000, 'transactions': 1766449, 'laundering_accounts': 1956}
+  dataset: us_100K_difficult
+  length: 5
+  intermediates: 74683
+  laundering_intermediates: 1819
+  background_intermediates: 72864
+  median: 112.0
+  mean: 1018.0684151295565
+  min: 1
+  p25: 45.0
+  p75: 261.0
+  max: 1411344
+  share_at_least_10: 0.9983530961791831

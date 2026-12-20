@@ -1,0 +1,14 @@
+  rows 7,748,933; dropped 6,752,598 rows with the income source or spending sink; 0 flagged rows outside any attempt
+graph agrees with the export: {'accounts': 99995, 'transactions': 996335, 'laundering_accounts': 1851}
+  dataset: sweden_100K_difficult
+  length: 5
+  intermediates: 61599
+  laundering_intermediates: 1646
+  background_intermediates: 59953
+  median: 56.0
+  mean: 161.13445532333662
+  min: 1
+  p25: 24.0
+  p75: 120.0
+  max: 162880
+  share_at_least_10: 0.9520791286507765

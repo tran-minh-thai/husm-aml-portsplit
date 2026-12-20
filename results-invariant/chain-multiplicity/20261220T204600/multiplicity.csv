@@ -1,0 +1,2 @@
+dataset,length,intermediates,laundering_intermediates,background_intermediates,median,mean,min,p25,p75,max,share_at_least_10
+LI-Medium,5,620687,15149,605538,312.0,1178.487181646734,1,33.0,1600.0,83956,0.8941866571544643

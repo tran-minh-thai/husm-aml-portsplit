@@ -1,0 +1,2 @@
+dataset,length,intermediates,laundering_intermediates,background_intermediates,median,mean,min,p25,p75,max,share_at_least_10
+us_100K_difficult,5,74683,1819,72864,112.0,1018.0684151295565,1,45.0,261.0,1411344,0.9983530961791831

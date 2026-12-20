@@ -1,0 +1,2 @@
+dataset,length,intermediates,laundering_intermediates,background_intermediates,median,mean,min,p25,p75,max,share_at_least_10
+sweden_100K_easy,5,73437,28753,44684,56.0,152.90132933488496,2,24.0,117.0,125725,0.9511458240085937
