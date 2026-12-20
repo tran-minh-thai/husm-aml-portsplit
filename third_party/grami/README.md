@@ -31,10 +31,21 @@ new thread, and cancels it when the search ends (`CSP/DFSSearch.java`). `grami-s
 five- and seven-second stops on one shared daemon thread instead (`ScheduledThreadPoolExecutor`, cancelled stops
 removed at once); nothing else changes. The variants `grami-path-sharedtimer` and `grami-path-nocache-sharedtimer`
 measure how much of GraMi's time goes to creating these threads. `experiments/scripts/grami_speed.py` times the
-chain miner against any of the four variants (`--engines`).
+chain miner against any of these variants (`--engines`).
+
+GraMi decides patterns with distinct vertex labels and no cycle by arc consistency alone. Its routine
+`DFSSearch.AC_3_New` revises only the arcs entering a variable whose domain shrank; `grami-acfix.patch` also revises
+the arcs leaving it, whose other end may have lost its support. Without it GraMi-path reports extra chains on the
+AMLGentex datasets, whose accounts carry several bank labels. GraMi is timed against the chain miner as
+`grami-path-nocache-sharedtimer` (`results-invariant/grami-speed-sharedtimer/`), and as
+`grami-path-nocache-sharedtimer-acfix` on the AMLGentex datasets under labeling A (`results-invariant/grami-speed-acfix/`).
+`grami-dump.patch` writes the remaining domains of every frequent pattern, for
+diagnosis only, and is not timed. GraMi takes a simple graph, so `grami_speed.py` and `grami_crosscheck.py` give both
+programs the same input: self-transactions dropped and parallel transactions merged.
 
 `build_grami.py` applies the patches of this directory by exact replacement (no `patch` program; the line endings of
-the checkout do not matter), refuses a checkout other than commit `d2875ae`, and compiles the four variants:
+the checkout do not matter), refuses a checkout other than commit `d2875ae`, and compiles the six variants listed at
+the top of `build_grami.py`:
 
     git clone https://github.com/ehab-abdelhamid/GraMi && git -C GraMi checkout d2875ae
     python third_party/grami/build_grami.py --grami GraMi --out <directory>

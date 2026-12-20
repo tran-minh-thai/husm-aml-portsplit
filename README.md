@@ -165,7 +165,7 @@ its start time.
 | Bootstrap over laundering attempts | 1,000 resamples, seed 20261015 | `chain_controls.py` |
 | Degree-matched draws and permutations of the laundering flag within degree bins | 200 each, seed 20261014 | `chain_controls.py` |
 | Amount shuffles: global, within sender, within receiver, background only | one permutation each, seed 20261017 | `chain_conservation_effect.py --shuffle-amounts --shuffle-within` |
-| Background chains sampled for the amount rules | 200,000, seed 20261012 | `chain_planted_rules.py`, `theta_selection.py` |
+| Background chains sampled for the amount rules | 200,000 per length m, seed 20261012 + m | `chain_planted_rules.py`, `theta_selection.py` |
 | Random graphs against GraMi | 200, seed 20261016 | `grami_crosscheck.py` |
 
 ## GraMi baseline
