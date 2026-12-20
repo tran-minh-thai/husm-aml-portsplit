@@ -1,0 +1,38 @@
+input LI-Small_S.tg sha256 dfd370241bb15b6af19f75bf9d6467d650053118c489e078ccf8e4352147f6dd (6119572 transactions, 576781 accounts)
+ground truth and export agree on all 5304 laundering accounts
+background shuffle: 6116010 of 6119572 transactions permuted, 3562 laundering transactions kept
+amounts permuted within background, seed 20261017; shuffled input sha256 2319b9dd2d1a40b3393df948b11602ea644dc9bf40623d4f27b2e6d1256cad5f
+
+[miner, theta=0.2]
+graph LI-Small_S.tg: 576781 accounts, 6119572 transactions (0 self-transactions dropped)
+params: theta=0.2 min_support=10 max_length=5 min_cycle=3 closed_chains=false consistency=true consistency_from=4 filter_impl=auto
+marked accounts present in the graph: 5304
+candidates=5 pruned_by_domain=0 pruned_by_consistency=0 searches=1511037 found=920841 failed=590196 budget_fallbacks=0 local_rejections=0 early_stops=0
+length 1: 1 open, 0 closed
+length 2: 1 open, 0 closed
+length 3: 1 open, 0 closed
+length 4: 1 open, 0 closed
+length 5: 1 open, 0 closed
+filter ops length 4: 412696865
+filter ops length 5: 328631262
+examined transactions length 2: 3818516
+examined transactions length 3: 5950979
+examined transactions length 4: 2711252
+examined transactions length 5: 2530081
+filter auto passes: indexed=27 sorted=1
+[timing redacted: machine-dependent, not kept in this tree]
+[timing redacted: machine-dependent, not kept in this tree]
+patterns written: 5 -> patterns_theta_0.2.tsv
+[timing redacted: machine-dependent, not kept in this tree]
+
+[theta=inf account roles reused from 20261017T140245]
+
+LI-Small labeling S: tau=10, max length 5, 5304 marked accounts
+ dataset labeling  length  planted_intermediates  I_0.2  marked_0.2  P_0.2  R_0.2  I_inf  marked_inf  P_inf  R_inf     OR
+LI-Small        S       2                    301 167179        2598 0.0155 0.9967 226246        3566 0.0158 1.0000 0.9857
+LI-Small        S       3                    126 142976        2218 0.0155 1.0000 209529        3456 0.0165 1.0000 0.9396
+LI-Small        S       4                    118 118271        1752 0.0148 1.0000 199447        3301 0.0166 1.0000 0.8935
+LI-Small        S       5                    113  94409        1396 0.0148 1.0000 191921        3184 0.0166 1.0000 0.8897
+  length 2: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True
+  length 3: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True
+  length 4: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True

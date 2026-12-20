@@ -163,7 +163,8 @@ its start time.
 | Java heap | 16 GB by default; 48 GB in the recorded runs (20 GB for `windowed_effect.py`) | `--heap` of the scripts |
 | Time limit per timed run | 7,200 s (`chain_performance.py`); 1,800 s (`grami_speed.py`) | `--limit` |
 | Bootstrap over laundering attempts | 1,000 resamples, seed 20261015 | `chain_controls.py` |
-| Degree-matched draws and amount shuffles | 200 draws, seed 20261014 | `chain_controls.py` |
+| Degree-matched draws and permutations of the laundering flag within degree bins | 200 each, seed 20261014 | `chain_controls.py` |
+| Amount shuffles: global, within sender, within receiver, background only | one permutation each, seed 20261017 | `chain_conservation_effect.py --shuffle-amounts --shuffle-within` |
 | Background chains sampled for the amount rules | 200,000, seed 20261012 | `chain_planted_rules.py`, `theta_selection.py` |
 | Random graphs against GraMi | 200, seed 20261016 | `grami_crosscheck.py` |
 

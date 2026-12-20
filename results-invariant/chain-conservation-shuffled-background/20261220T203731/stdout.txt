@@ -1,0 +1,38 @@
+input HI-Medium_S.tg sha256 c589acce5d942f422bbe87d37c3c9848e16cfbeee41bd1766b7743d024dd9393 (29336378 transactions, 1758597 accounts)
+ground truth and export agree on all 41857 laundering accounts
+background shuffle: 29301220 of 29336378 transactions permuted, 35158 laundering transactions kept
+amounts permuted within background, seed 20261017; shuffled input sha256 8a59a6e2efb9dbfffe329dd0255d8c0e73d2dd86f2fd3417efe92faf25f0311c
+
+[miner, theta=0.2]
+graph HI-Medium_S.tg: 1758597 accounts, 29336378 transactions (0 self-transactions dropped)
+params: theta=0.2 min_support=10 max_length=5 min_cycle=3 closed_chains=false consistency=true consistency_from=4 filter_impl=auto
+marked accounts present in the graph: 41857
+candidates=5 pruned_by_domain=0 pruned_by_consistency=0 searches=5185117 found=3483366 failed=1701751 budget_fallbacks=0 local_rejections=0 early_stops=0
+length 1: 1 open, 0 closed
+length 2: 1 open, 0 closed
+length 3: 1 open, 0 closed
+length 4: 1 open, 0 closed
+length 5: 1 open, 0 closed
+filter ops length 4: 3732288577
+filter ops length 5: 3086556437
+examined transactions length 2: 14099824
+examined transactions length 3: 183205293
+examined transactions length 4: 16741927
+examined transactions length 5: 17442663
+filter auto passes: indexed=24 sorted=4
+[timing redacted: machine-dependent, not kept in this tree]
+[timing redacted: machine-dependent, not kept in this tree]
+patterns written: 5 -> patterns_theta_0.2.tsv
+[timing redacted: machine-dependent, not kept in this tree]
+
+[theta=inf account roles reused from 20261017T141449]
+
+HI-Medium labeling S: tau=10, max length 5, 41857 marked accounts
+  dataset labeling  length  planted_intermediates  I_0.2  marked_0.2  P_0.2  R_0.2  I_inf  marked_inf  P_inf  R_inf     OR
+HI-Medium        S       2                   6401 566197       25441 0.0449 0.9969 748381       31678 0.0423 1.0000 1.0644
+HI-Medium        S       3                   2857 491685       22716 0.0462 0.9979 695818       31202 0.0448 1.0000 1.0318
+HI-Medium        S       4                   2740 433114       20085 0.0464 0.9978 665692       30600 0.0460 1.0000 1.0093
+HI-Medium        S       5                   2587 379721       17772 0.0468 0.9969 648471       30106 0.0464 1.0000 1.0085
+  length 2: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True
+  length 3: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True
+  length 4: H11 (OR >= 2): False; H12 (R with conservation >= half of R without): True
