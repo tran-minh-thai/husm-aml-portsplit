@@ -126,8 +126,10 @@ def shuffled_copy(graph: Path, seed: int, dest: Path, within: str = "all", expec
         src, dst, amt, laundering = (np.asarray(x) for x in expected)
         if not (len(src) == len(dst) == len(amt) == len(laundering) == len(amounts)):
             sys.exit(f"the loader gives {len(src)} transactions, the chain input {len(amounts)}")
+        # amounts within 1e-12 relative: the C parser of pandas reads some 17-digit amounts one unit in the last place
+        # away from the loader's value (measured: 6,766 of 1,037,081 lines of sweden_100K_easy, at most 2.3e-13)
         disagree = int(((tx["a"].to_numpy(dtype=np.int64) != src) | (tx["b"].to_numpy(dtype=np.int64) != dst)
-                        | (amounts != amt)).sum())
+                        | (np.abs(amounts - amt) > 1e-12 * np.abs(amt))).sum())
         if disagree:
             sys.exit(f"{disagree} transaction lines differ from the loader on source, target or amount")
         free = np.flatnonzero(~laundering.astype(bool))
