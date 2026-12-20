@@ -88,3 +88,48 @@ def test_group_permutation_by_hand():
     keys = np.array([3, 1, 3, 1, 2])
     order = ce.group_permutation(keys, np.random.default_rng(0))
     assert sorted(order.tolist()) == [0, 1, 2, 3, 4] and (keys[order] == keys).all()
+
+
+def _background_graph(tmp_path):
+    lines = ["# directed transaction graph: v ID LABEL / e SOURCE TARGET LABEL AMOUNT"] + [f"v {i} 0" for i in range(20)]
+    src = [i % 20 for i in range(50)]
+    dst = [(i * 3 + 1) % 20 for i in range(50)]
+    amt = [7.25 + 2.5 * i for i in range(50)]
+    lines += [f"e {s} {d} 0 {a!r}" for s, d, a in zip(src, dst, amt)]
+    path = tmp_path / "in" / "T_S.tg"
+    path.parent.mkdir()
+    path.write_text("\n".join(lines) + "\n")
+    laundering = np.array([i % 5 == 0 for i in range(50)])
+    return path, np.array(src), np.array(dst), np.array(amt), laundering
+
+
+def test_background_shuffle_keeps_laundering_amounts(tmp_path):
+    import importlib
+    ce = importlib.import_module("chain_conservation_effect")
+    path, src, dst, amt, laundering = _background_graph(tmp_path)
+    (tmp_path / "out").mkdir()
+    out = ce.shuffled_copy(path, 13, tmp_path / "out", "background", (src, dst, amt, laundering))
+    eb = [l.split(" ") for l in path.read_text().splitlines() if l.startswith("e ")]
+    ea = [l.split(" ") for l in out.read_text().splitlines() if l.startswith("e ")]
+    assert [x[:4] for x in eb] == [x[:4] for x in ea]
+    after = np.array([float(x[4]) for x in ea])
+    assert (after[laundering] == amt[laundering]).all()                          # laundering amounts kept in place
+    assert sorted(after[~laundering]) == sorted(amt[~laundering])                # background amounts permuted among
+    assert (after[~laundering] != amt[~laundering]).sum() > (~laundering).sum() // 2   # themselves, and they moved
+
+
+@pytest.mark.parametrize("fault", ["amount", "source", "length", "missing"])
+def test_background_shuffle_refuses_a_loader_that_disagrees(tmp_path, fault):
+    import importlib
+    ce = importlib.import_module("chain_conservation_effect")
+    path, src, dst, amt, laundering = _background_graph(tmp_path)
+    (tmp_path / "out").mkdir()
+    if fault == "amount":
+        amt = amt.copy(); amt[17] += 1e-9
+    elif fault == "source":
+        src = src.copy(); src[3] = 19 - src[3]
+    elif fault == "length":
+        src, dst, amt, laundering = src[:-1], dst[:-1], amt[:-1], laundering[:-1]
+    with pytest.raises(SystemExit):
+        ce.shuffled_copy(path, 13, tmp_path / "out", "background",
+                         None if fault == "missing" else (src, dst, amt, laundering))

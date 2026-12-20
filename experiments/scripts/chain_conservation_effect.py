@@ -16,7 +16,10 @@ record, and prints the values the hypotheses are decided on.
 
 With --shuffle-amounts SEED the amounts are permuted at random among all transactions of the chain input
 (sources, targets and labels unchanged) before mining, in a copy on local disk: the null in which amounts
-carry no information tied to the structure. With --inf-roles RUN_ID the theta = inf account roles are taken
+carry no information tied to the structure. --shuffle-within narrows the permutation to the transactions of one
+source account, of one target account, or to the background transactions (laundering transactions keep their
+amounts; the laundering flag of every line is taken from the data loader, which must agree with the chain input
+line by line on source, target and amount). With --inf-roles RUN_ID the theta = inf account roles are taken
 from that earlier record instead of being mined again (without conservation, amounts are not read at all).
 
 Run: python experiments/scripts/chain_conservation_effect.py --source amlworld --dataset HI-Small --labeling A
@@ -100,10 +103,13 @@ def group_permutation(keys: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     return order
 
 
-def shuffled_copy(graph: Path, seed: int, dest: Path, within: str = "all") -> Path:
+def shuffled_copy(graph: Path, seed: int, dest: Path, within: str = "all", expected=None) -> Path:
     """The chain input with its transaction amounts permuted at random among all transactions (within = all), among
-    the transactions of the same source account (source) or of the same target account (target); every other byte
-    of every line is kept."""
+    the transactions of the same source account (source), of the same target account (target), or among the
+    transactions not flagged as laundering (background); every other byte of every line is kept.
+
+    For background, expected = (src, dst, amount, laundering) arrays in the order of the transaction lines; the copy
+    is refused unless source, target and amount agree with the chain input on every line."""
     frame = pd.read_csv(graph, sep=" ", header=None, comment="#", names=["kind", "a", "b", "c", "amount"],
                         dtype={"kind": "category", "a": np.float64, "b": np.float64, "c": np.float64,
                                "amount": np.float64}, engine="c")
@@ -114,6 +120,21 @@ def shuffled_copy(graph: Path, seed: int, dest: Path, within: str = "all") -> Pa
         order = rng.permutation(len(amounts))
     elif within in ("source", "target"):
         order = group_permutation(tx["a" if within == "source" else "b"].to_numpy(dtype=np.int64), rng)
+    elif within == "background":
+        if expected is None:
+            sys.exit("a background shuffle needs the laundering flag of every transaction line")
+        src, dst, amt, laundering = (np.asarray(x) for x in expected)
+        if not (len(src) == len(dst) == len(amt) == len(laundering) == len(amounts)):
+            sys.exit(f"the loader gives {len(src)} transactions, the chain input {len(amounts)}")
+        disagree = int(((tx["a"].to_numpy(dtype=np.int64) != src) | (tx["b"].to_numpy(dtype=np.int64) != dst)
+                        | (amounts != amt)).sum())
+        if disagree:
+            sys.exit(f"{disagree} transaction lines differ from the loader on source, target or amount")
+        free = np.flatnonzero(~laundering.astype(bool))
+        order = np.arange(len(amounts))
+        order[free] = free[rng.permutation(len(free))]
+        print(f"background shuffle: {len(free)} of {len(amounts)} transactions permuted, "
+              f"{len(amounts) - len(free)} laundering transactions kept")
     else:
         sys.exit(f"unknown shuffle scope {within}")
     del frame, tx
@@ -142,7 +163,7 @@ def main() -> None:
     ap.add_argument("--max-length", type=int, default=5)
     ap.add_argument("--heap", default="16g")
     ap.add_argument("--shuffle-amounts", type=int, metavar="SEED")
-    ap.add_argument("--shuffle-within", choices=["all", "source", "target"], default="all")
+    ap.add_argument("--shuffle-within", choices=["all", "source", "target", "background"], default="all")
     ap.add_argument("--inf-roles", metavar="RUN_ID", help="reuse theta = inf account roles from this chain-conservation-effect record")
     args = ap.parse_args()
 
@@ -165,6 +186,11 @@ def main() -> None:
         sys.exit(f"account ids differ between the export and this loader: {len(again ^ marked)} laundering accounts "
                  f"in one set only ({len(again)} here, {len(marked)} in {marked_file.name})")
     print(f"ground truth and export agree on all {len(marked)} laundering accounts")
+    expected = None
+    if args.shuffle_within == "background":
+        keep = edges["src"].to_numpy() != edges["dst"].to_numpy()
+        expected = (edges["src"].to_numpy(dtype=np.int64)[keep], edges["dst"].to_numpy(dtype=np.int64)[keep],
+                    edges["amount"].to_numpy(dtype=np.float64)[keep], edges["laundering"].to_numpy()[keep] == 1)
     del edges, e
     planted = pc.planted_chains(ptx, args.max_length)
     planted = planted[planted["kind"] == "open"]
@@ -172,7 +198,7 @@ def main() -> None:
 
     scratch = tempfile.TemporaryDirectory(prefix="chain-shuffle-")
     if args.shuffle_amounts is not None:
-        graph = shuffled_copy(graph, args.shuffle_amounts, Path(scratch.name), args.shuffle_within)
+        graph = shuffled_copy(graph, args.shuffle_amounts, Path(scratch.name), args.shuffle_within, expected)
         print(f"amounts permuted within {args.shuffle_within}, seed {args.shuffle_amounts}; shuffled input sha256 {sha256(graph)}")
     roles = {}
     for theta in THETAS:
